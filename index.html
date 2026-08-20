@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CycleBloom — трекер цикла</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">🌸</span>
+      <span class="brand-name">CycleBloom</span>
+    </div>
+    <button id="settingsBtn" class="icon-btn" title="Настройки">⚙️</button>
+  </header>
+
+  <main class="content">
+
+    <!-- Status card -->
+    <section class="status-card" id="statusCard">
+      <div class="status-day">
+        <span id="cycleDayNum">—</span>
+        <span class="status-day-label">день цикла</span>
+      </div>
+      <div class="status-info">
+        <div class="status-phase" id="statusPhase">Добавь дату начала последних месячных</div>
+        <div class="status-sub" id="statusSub"></div>
+      </div>
+    </section>
+
+    <!-- Quick log -->
+    <section class="card">
+      <h2>Отметить сегодня</h2>
+      <div class="quick-actions">
+        <button class="quick-btn" id="logPeriodBtn" data-tip="Начало месячных">
+          <span class="quick-emoji">🩸</span>
+          <span>Начались месячные</span>
+        </button>
+        <button class="quick-btn" id="logSymptomBtn" data-tip="Симптомы и настроение">
+          <span class="quick-emoji">📝</span>
+          <span>Симптомы / настроение</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Calendar -->
+    <section class="card">
+      <div class="cal-header">
+        <button class="nav-btn" id="prevMonth">‹</button>
+        <h2 id="calTitle">Месяц</h2>
+        <button class="nav-btn" id="nextMonth">›</button>
+      </div>
+      <div class="cal-weekdays" id="calWeekdays"></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="legend">
+        <span class="legend-item"><i class="dot period"></i> Месячные</span>
+        <span class="legend-item"><i class="dot predicted"></i> Прогноз месячных</span>
+        <span class="legend-item"><i class="dot fertile"></i> Фертильное окно</span>
+        <span class="legend-item"><i class="dot ovulation"></i> Овуляция</span>
+        <span class="legend-item"><i class="dot today"></i> Сегодня</span>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="card">
+      <h2>Статистика</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-value" id="avgCycleLen">—</div>
+          <div class="stat-label">Средняя длина цикла</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="avgPeriodLen">—</div>
+          <div class="stat-label">Средняя длина месячных</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="cyclesTracked">0</div>
+          <div class="stat-label">Отслежено циклов</div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="cycleChart" height="120"></canvas>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section class="card">
+      <h2>История</h2>
+      <div id="historyList" class="history-list">
+        <p class="empty-state">Пока нет записей. Отметь начало месячных, чтобы начать отслеживание.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer-note">
+    Данные хранятся только в этом браузере на этом устройстве. Прогнозы приблизительны и не заменяют консультацию врача.
+  </footer>
+</div>
+
+<!-- Symptom modal -->
+<div class="modal-overlay" id="symptomModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Как ты сегодня?</h3>
+      <button class="close-btn" id="closeSymptomModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="field-label">Дата</label>
+      <input type="date" id="symptomDate" class="date-input">
+
+      <label class="field-label">Настроение</label>
+      <div class="chip-row" id="moodChips">
+        <button class="chip" data-value="😊 Отлично">😊</button>
+        <button class="chip" data-value="🙂 Хорошо">🙂</button>
+        <button class="chip" data-value="😐 Нормально">😐</button>
+        <button class="chip" data-value="😢 Грустно">😢</button>
+        <button class="chip" data-value="😠 Раздражена">😠</button>
+        <button class="chip" data-value="😴 Устала">😴</button>
+      </div>
+
+      <label class="field-label">Симптомы</label>
+      <div class="chip-row" id="symptomChips">
+        <button class="chip" data-value="Спазмы">Спазмы</button>
+        <button class="chip" data-value="Головная боль">Головная боль</button>
+        <button class="chip" data-value="Вздутие">Вздутие</button>
+        <button class="chip" data-value="Боль в груди">Боль в груди</button>
+        <button class="chip" data-value="Акне">Акне</button>
+        <button class="chip" data-value="Тяга к еде">Тяга к еде</button>
+        <button class="chip" data-value="Бессонница">Бессонница</button>
+        <button class="chip" data-value="Низкая энергия">Низкая энергия</button>
+      </div>
+
+      <label class="field-label">Выделения (интенсивность)</label>
+      <div class="chip-row" id="flowChips">
+        <button class="chip" data-value="Нет">Нет</button>
+        <button class="chip" data-value="Слабые">Слабые</button>
+        <button class="chip" data-value="Средние">Средние</button>
+        <button class="chip" data-value="Сильные">Сильные</button>
+      </div>
+
+      <label class="field-label">Заметка</label>
+      <textarea id="symptomNote" class="note-input" placeholder="Что-то ещё?"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="cancelSymptom">Отмена</button>
+      <button class="btn-primary" id="saveSymptom">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Day detail modal -->
+<div class="modal-overlay" id="dayModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="dayModalTitle">День</h3>
+      <button class="close-btn" id="closeDayModal">✕</button>
+    </div>
+    <div class="modal-body" id="dayModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="closeDayModalBtn">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Настройки</h3>
+      <button class="close-btn" id="closeSettingsModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="field-label">Средняя длина цикла (дней)</label>
+      <input type="number" id="cycleLenInput" class="date-input" min="15" max="45">
+
+      <label class="field-label">Средняя длина месячных (дней)</label>
+      <input type="number" id="periodLenInput" class="date-input" min="1" max="15">
+
+      <p class="settings-note">Эти значения используются для прогноза, пока не накопится история минимум из двух циклов — тогда прогноз строится по твоим реальным данным.</p>
+
+      <hr class="divider">
+      <button class="btn-danger" id="resetDataBtn">Удалить все данные</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" id="saveSettings">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
